@@ -4,3 +4,5 @@ __pycache__/
 .ipynb_checkpoints/
 .uv-cache/
 training-workspace/
+gesture-data/
+gesture-model/
