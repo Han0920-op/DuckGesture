@@ -1,0 +1,7 @@
+# Python 3.11, 64-bit
+numpy==1.26.4
+protobuf==3.20.3
+opencv-contrib-python==4.10.0.84
+mediapipe==0.10.9
+tensorflow==2.15.1; sys_platform != "linux"
+tensorflow-cpu==2.15.1; sys_platform == "linux"
