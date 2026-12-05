@@ -6,3 +6,5 @@ __pycache__/
 training-workspace/
 gesture-data/
 gesture-model/
+
+analysis-reports/
