@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from .core import DURATION, STEPS, VERSION, Predictor, features
+from .core import DURATION, VERSION, Predictor, features, horizontal_range, normalized_center, sampled_hand
 
 CLASSES = ("wave", "palm_stop")
 METRICS = {
@@ -38,11 +38,9 @@ def reversal_count(x, threshold):
 
 
 def motion(times, points, threshold):
-    grid = np.linspace(times[-1] - DURATION, times[-1], STEPS)
-    flat = points.reshape(len(times), 63)
-    hand = np.stack([np.interp(grid, times, c) for c in flat.T], axis=1).reshape(-1, 21, 3)
+    hand = sampled_hand(times, points)
     scale = np.median(np.linalg.norm(hand[:, 9] - hand[:, 0], axis=1))
-    center = hand[:, [0, 5, 9, 13, 17], :2].mean(axis=1) / scale
+    center = normalized_center(hand, scale)
     distance = np.linalg.norm(np.diff(center, axis=0), axis=1).sum()
     normal = np.cross(hand[:, 5] - hand[:, 0], hand[:, 17] - hand[:, 0])
     length = np.linalg.norm(normal, axis=1)
@@ -51,7 +49,7 @@ def motion(times, points, threshold):
     span = np.nan
     if len(normal) >= 2:
         span = np.degrees(np.arccos(np.clip((normal @ normal.T).min(), -1, 1)))
-    return dict(horizontal_range=np.ptp(center[:, 0]), path_length=distance,
+    return dict(horizontal_range=horizontal_range(center), path_length=distance,
                 mean_speed=distance / DURATION, reversals=reversal_count(center[:, 0], threshold),
                 orientation_span=span)
 
@@ -65,7 +63,7 @@ def read_samples(root, predictor, threshold):
                     if int(data["version"]) != VERSION or str(data["label"]) != label:
                         raise ValueError("sample version or label mismatch")
                     times, points = data["times"], data["points"]
-                    vector = features(times, points)
+                    vector = features(times, points, predictor.version if predictor else VERSION)
                     session = str(data["session"])
                     if not session.strip():
                         raise ValueError("empty session")

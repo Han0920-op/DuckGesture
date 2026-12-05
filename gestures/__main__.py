@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import time
 
-from .core import DURATION, LABELS, MAX_GAP, Gate, Predictor, features, save_sample
+from .core import VERSION, DURATION, LABELS, MAX_GAP, Gate, Predictor, features, save_sample
 
 
 def camera(args):
@@ -53,7 +53,7 @@ def camera(args):
                         if now-history[0][0] >= DURATION:
                             times, points = zip(*history)
                             try:
-                                vector = features(times, points)
+                                vector = features(times, points, VERSION if collecting else predictor.version)
                             except ValueError:
                                 message = "Tracking quality too low"
                             else:

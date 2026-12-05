@@ -53,7 +53,7 @@ def observations(device, model, stopped):
                     status = "COLLECTING"
                     if now-history[0][0] >= DURATION:
                         try:
-                            x = features(*zip(*history))
+                            x = features(*zip(*history), version=predictor.version)
                         except ValueError:
                             status = "TRACKING LOST"
                         else:
